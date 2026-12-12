@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سوق</title>
+<style>
+  :root { --bg:#0b0b10; --card:#15151d; --line:#24242f; --text:#f2f2f5; --muted:#8c8c9a; --gold:#d4af37; --gold2:#f0d675; --ok:#3ecf8e; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--text); padding-bottom:40px; }
+  button { font-family:inherit; cursor:pointer; border:none; }
+  .wrap { max-width:520px; margin:0 auto; padding:0 16px; }
+
+  header { position:sticky; top:0; z-index:5; background:rgba(11,11,16,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; height:60px; }
+  .logo { font-size:22px; font-weight:800; letter-spacing:1px; background:linear-gradient(90deg,var(--gold),var(--gold2)); -webkit-background-clip:text; color:transparent; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--muted); }
+  .pill b { color:var(--gold2); font-size:15px; }
+  .logout { background:none; color:var(--muted); font-size:13px; padding:6px; }
+
+  .hero { padding:24px 0 8px; }
+  .hero h1 { font-size:24px; margin:0 0 6px; }
+  .hero p { color:var(--muted); margin:0; font-size:14px; }
+
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:16px 0 8px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; background:var(--card); color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:14px; }
+  .chip.on { background:var(--gold); color:#111; border-color:var(--gold); font-weight:700; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 14px; display:flex; flex-direction:column; gap:8px; }
+  .item .ico { font-size:30px; }
+  .item h3 { font-size:15px; margin:0; line-height:1.4; }
+  .item p { font-size:12px; color:var(--muted); margin:0; line-height:1.6; flex:1; }
+  .item .foot { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+  .price { color:var(--gold2); font-weight:800; font-size:15px; }
+  .buy { background:var(--gold); color:#111; font-weight:700; font-size:13px; padding:8px 12px; border-radius:10px; }
+
+  .section { margin-top:28px; }
+  .section h2 { font-size:17px; margin:0 0 12px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .row:last-child { border-bottom:none; }
+  .muted { color:var(--muted); font-size:12px; }
+  .codebox { font-family:monospace; background:#0b0b10; border:1px dashed var(--gold); border-radius:10px; padding:10px; direction:ltr; text-align:center; font-size:15px; color:var(--gold2); word-break:break-all; }
+
+  .empty { color:var(--muted); font-size:13px; text-align:center; padding:16px 0; }
+
+  /* login */
+  .login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login-card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px 22px; text-align:center; }
+  .login-card .logo { font-size:34px; display:block; margin-bottom:6px; }
+  .login-card p { color:var(--muted); font-size:14px; margin:0 0 20px; }
+  .input { width:100%; background:#0b0b10; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:13px; font-size:15px; margin-bottom:10px; outline:none; }
+  .input:focus { border-color:var(--gold); }
+  .primary { width:100%; background:linear-gradient(90deg,var(--gold),var(--gold2)); color:#111; font-weight:800; font-size:15px; padding:13px; border-radius:12px; margin-top:4px; }
+  .err { color:var(--bad); font-size:13px; min-height:18px; margin-top:10px; }
+
+  /* modal */
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:flex-end; justify-content:center; z-index:20; }
+  .overlay.show { display:flex; }
+  .sheet { width:100%; max-width:520px; background:var(--card); border-radius:22px 22px 0 0; padding:22px 18px 28px; border-top:1px solid var(--line); }
+  .sheet .ico { font-size:40px; text-align:center; }
+  .sheet h3 { text-align:center; margin:8px 0 4px; font-size:18px; }
+  .sheet .desc { text-align:center; color:var(--muted); font-size:13px; line-height:1.7; margin:0 0 16px; }
+  .sumrow { display:flex; justify-content:space-between; padding:10px 0; font-size:14px; border-bottom:1px solid var(--line); }
+  .sumrow b { color:var(--gold2); }
+  .btn2 { width:100%; background:none; border:1px solid var(--line); color:var(--text); padding:13px; border-radius:12px; margin-top:10px; font-size:15px; }
+  .okmark { width:56px; height:56px; border-radius:50%; background:rgba(62,207,142,.15); color:var(--ok); font-size:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; }
+  .copy { width:100%; background:var(--gold); color:#111; font-weight:700; padding:12px; border-radius:12px; margin-top:12px; }
+</style>
+</head>
+<body>
+
+<!-- تسجيل الدخول -->
+<div id="login" class="login">
+  <div class="login-card">
+    <span class="logo">سوق</span>
+    <p>خدمات تصميم وبيع رقمية، بالنقاط</p>
+    <input id="email" class="input" type="email" placeholder="الإيميل">
+    <input id="password" class="input" type="password" placeholder="الباسورد">
+    <button id="loginBtn" class="primary">دخول</button>
+    <div id="loginErr" class="err"></div>
+  </div>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div id="app" style="display:none">
+  <header>
+    <div class="wrap">
+      <span class="logo">سوق</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="pill">رصيدك <b id="balance">0</b> ج.م</span>
+        <button id="logoutBtn" class="logout">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>اختار خدمتك</h1>
+      <p>تسليم سريع، وجودة تتكلم عن نفسها</p>
+    </div>
+
+    <div id="chips" class="chips"></div>
+    <div id="grid" class="grid"></div>
+
+    <div class="section">
+      <h2>طلباتي</h2>
+      <div id="orders"></div>
+    </div>
+  </main>
+</div>
+
+<!-- تأكيد الشراء -->
+<div id="confirmOverlay" class="overlay">
+  <div class="sheet">
+    <div id="cIco" class="ico"></div>
+    <h3 id="cName"></h3>
+    <p id="cDesc" class="desc"></p>
+    <div class="sumrow"><span>السعر</span><b id="cPrice"></b></div>
+    <div class="sumrow"><span>رصيدك بعد الشراء</span><b id="cAfter"></b></div>
+    <div id="cErr" class="err"></div>
+    <button id="cConfirm" class="primary" style="margin-top:14px">تأكيد الشراء</button>
+    <button id="cCancel" class="btn2">إلغاء</button>
+  </div>
+</div>
+
+<!-- نجاح الشراء -->
+<div id="successOverlay" class="overlay">
+  <div class="sheet">
+    <div class="okmark">✓</div>
+    <h3>تم الشراء بنجاح</h3>
+    <p class="desc" id="sMsg"></p>
+    <div id="sCodeWrap" style="display:none">
+      <div id="sCode" class="codebox"></div>
+      <button id="sCopy" class="copy">نسخ الكود</button>
+    </div>
+    <button id="sClose" class="btn2">تمام</button>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://jdwegxvfanzvqdwhnszn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-2gNiZcyFF6Uhkcs1dGbOw_pOCFJ7mt";
+const STORE_NAME = "سوق";
+const CURRENCY = "ج.م";
+
+let session = null;
+let services = [];
+let activeCat = "الكل";
+let selected = null;
+const $ = id => document.getElementById(id);
+
+const ERRORS = {
+  insufficient_credits: "رصيدك مش كفاية لهذه الخدمة",
+  out_of_stock: "الكمية خلصت، جرب لاحقاً",
+  service_not_found: "الخدمة مش متاحة دلوقتي",
+  unauthorized: "سجل دخول تاني"
+};
+
+async function api(url, options = {}) {
+  const headers = { "apikey": SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) };
+  if (session) headers["Authorization"] = "Bearer " + session.access_token;
+  const res = await fetch(url, { ...options, headers });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.message || body.error || body.msg || ("خطأ " + res.status));
+  return body;
+}
+
+async function login() {
+  $("loginErr").textContent = "";
+  try {
+    session = await api(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value })
+    });
+    $("login").style.display = "none";
+    $("app").style.display = "block";
+    await loadAll();
+  } catch (e) {
+    $("loginErr").textContent = "الإيميل أو الباسورد غلط";
+  }
+}
+
+async function loadAll() {
+  const me = await api(SUPABASE_URL + "/auth/v1/user");
+  const [txs, svc, orders] = await Promise.all([
+    api(SUPABASE_URL + "/rest/v1/credit_transactions?select=amount&user_id=eq." + me.id),
+    api(SUPABASE_URL + "/rest/v1/services?select=id,name,price,category,description,icon&active=eq.true&order=price.asc"),
+    api(SUPABASE_URL + "/rest/v1/orders?select=price,delivered_code,created_at,services(name)&order=created_at.desc&limit=20")
+  ]);
+  $("balance").textContent = txs.reduce((s, t) => s + t.amount, 0);
+  services = svc;
+  renderChips();
+  renderGrid();
+  renderOrders(orders);
+}
+
+function renderChips() {
+  const cats = ["الكل", ...new Set(services.map(s => s.category || "عام"))];
+  $("chips").innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip" + (c === activeCat ? " on" : "");
+    b.textContent = c;
+    b.onclick = () => { activeCat = c; renderChips(); renderGrid(); };
+    $("chips").appendChild(b);
+  });
+}
+
+function renderGrid() {
+  const list = services.filter(s => activeCat === "الكل" || (s.category || "عام") === activeCat);
+  $("grid").innerHTML = "";
+  if (!list.length) { $("grid").innerHTML = '<div class="empty">مفيش خدمات في القسم ده</div>'; return; }
+  list.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "item";
+    card.innerHTML = `
+      <div class="ico"></div>
+      <h3></h3>
+      <p></p>
+      <div class="foot"><span class="price"></span><button class="buy">اشتري</button></div>`;
+    card.querySelector(".ico").textContent = s.icon || "🛍️";
+    card.querySelector("h3").textContent = s.name;
+    card.querySelector("p").textContent = s.description || "";
+    card.querySelector(".price").textContent = s.price + " " + CURRENCY;
+    card.querySelector(".buy").onclick = () => openConfirm(s);
+    $("grid").appendChild(card);
+  });
+}
+
+function renderOrders(orders) {
+  $("orders").innerHTML = "";
+  if (!orders.length) { $("orders").innerHTML = '<div class="empty">لسه ماشتريتش حاجة</div>'; return; }
+  orders.forEach(o => {
+    const row = document.createElement("div");
+    row.className = "row";
+    const left = document.createElement("div");
+    const name = document.createElement("div");
+    name.textContent = o.services?.name || "خدمة";
+    const date = document.createElement("div");
+    date.className = "muted";
+    date.textContent = new Date(o.created_at).toLocaleString("ar-EG");
+    left.append(name, date);
+    const right = document.createElement("span");
+    right.style.color = "var(--gold2)";
+    right.textContent = "-" + o.price + " " + CURRENCY;
+    row.append(left, right);
+    $("orders").appendChild(row);
+  });
+}
+
+function openConfirm(s) {
+  selected = s;
+  $("cIco").textContent = s.icon || "🛍️";
+  $("cName").textContent = s.name;
+  $("cDesc").textContent = s.description || "";
+  $("cPrice").textContent = s.price + " " + CURRENCY;
+  const bal = Number($("balance").textContent);
+  $("cAfter").textContent = (bal - s.price) + " " + CURRENCY;
+  $("cErr").textContent = "";
+  $("cConfirm").disabled = false;
+  $("confirmOverlay").classList.add("show");
+}
+
+function closeConfirm() { $("confirmOverlay").classList.remove("show"); }
+
+async function confirmBuy() {
+  $("cErr").textContent = "";
+  $("cConfirm").disabled = true;
+  try {
+    const r = await api(SUPABASE_URL + "/rest/v1/rpc/buy_service", {
+      method: "POST",
+      body: JSON.stringify({ p_service_id: selected.id })
+    });
+    closeConfirm();
+    showSuccess(selected, r);
+    const orders = await api(SUPABASE_URL + "/rest/v1/orders?select=price,delivered_code,created_at,services(name)&order=created_at.desc&limit=20");
+    renderOrders(orders);
+    $("balance").textContent = r.balance;
+  } catch (e) {
+    $("cErr").textContent = ERRORS[e.message] || ("حصلت مشكلة: " + e.message);
+    $("cConfirm").disabled = false;
+  }
+}
+
+function showSuccess(s, r) {
+  $("sMsg").textContent
